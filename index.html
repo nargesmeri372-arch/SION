@@ -104,3 +104,170 @@
 </script>
 </body>
 </html>
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>SION AI</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 20px;
+    background: #ffffff;
+    font-family: Tahoma, sans-serif;
+    color: #174e7a;
+}
+
+.header {
+    background: #e6f2fc;
+    padding: 28px 10px;
+    border-radius: 25px;
+    text-align: center;
+    font-size: 35px;
+    font-weight: bold;
+    color: #216397;
+    margin-bottom: 25px;
+}
+
+.welcome {
+    text-align: center;
+    font-size: 22px;
+    margin: 35px 0;
+}
+
+.chat {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    min-height: 250px;
+    margin-bottom: 20px;
+}
+
+.message {
+    padding: 16px;
+    border-radius: 20px;
+    max-width: 90%;
+    font-size: 17px;
+    line-height: 2;
+    word-break: break-word;
+}
+
+.bot {
+    background: #e6f2fc;
+    align-self: flex-start;
+}
+
+.user {
+    background: #efa5c6;
+    color: white;
+    align-self: flex-end;
+}
+
+.input-area {
+    display: flex;
+    gap: 8px;
+    position: sticky;
+    bottom: 10px;
+    background: white;
+    padding: 8px 0;
+}
+
+input {
+    flex: 1;
+    min-width: 0;
+    padding: 16px;
+    border: 2px solid #b5d5eb;
+    border-radius: 30px;
+    font-size: 16px;
+    outline: none;
+    font-family: Tahoma;
+}
+
+button {
+    border: none;
+    background: #efa5c6;
+    color: white;
+    padding: 15px 22px;
+    border-radius: 30px;
+    font-size: 17px;
+    font-family: Tahoma;
+    cursor: pointer;
+}
+
+button:active {
+    background: #d77fa5;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    SION AI ✧
+</div>
+
+<div class="welcome">
+    سلام! من سیون هستم. 💙
+    <br>
+    چطور می‌تونم کمکت کنم؟
+</div>
+
+<div class="chat" id="chat"></div>
+
+<div class="input-area">
+    <button onclick="sendMessage()">ارسال</button>
+
+    <input
+        id="message"
+        type="text"
+        placeholder="پیامت را بنویس..."
+        onkeydown="if(event.key==='Enter') sendMessage()"
+    >
+</div>
+
+<script>
+
+function sendMessage() {
+
+    const input = document.getElementById("message");
+    const chat = document.getElementById("chat");
+
+    const text = input.value.trim();
+
+    if (text === "") return;
+
+    const userMessage = document.createElement("div");
+    userMessage.className = "message user";
+    userMessage.textContent = text;
+
+    chat.appendChild(userMessage);
+
+    input.value = "";
+
+    const botMessage = document.createElement("div");
+    botMessage.className = "message bot";
+    botMessage.textContent =
+        "پیامت دریافت شد! 💙 برای پاسخ هوشمند باید به مغز هوش مصنوعی متصل شوم.";
+
+    chat.appendChild(botMessage);
+
+    window.scrollTo({
+        top: document.body.scrollHeight,
+        behavior: "smooth"
+    });
+
+}
+
+</script>
+
+</body>
+</html>
