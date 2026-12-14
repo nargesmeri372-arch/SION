@@ -52,3 +52,55 @@
     font-size: 16px;
   }
 </style>
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SION AI</title>
+<style>
+  :root { color-scheme: only light; }
+  body { background: white; color: #0C447C; text-align: center; margin: 16px; }
+  h1 { color: #185FA5; background: #E6F1FB; padding: 20px; border-radius: 16px; }
+  #chat p { padding: 10px 14px; border-radius: 16px; }
+  .me { background: #FDE4EF; }
+  .sion { background: #E6F1FB; }
+  input { width: 60%; padding: 12px; border: 2px solid #B5D4F4; border-radius: 20px; font-size: 16px; }
+  button { background: #F4A6C6; color: white; border: none; padding: 12px 20px; border-radius: 20px; font-size: 16px; }
+</style>
+</head>
+<body>
+  <h1>✧ SION AI</h1>
+  <div id="chat">
+    <p class="sion">سلام! من سیون هستم. 💙</p>
+  </div>
+  <input id="text" placeholder="پیامت را بنویس...">
+  <button id="send">ارسال</button>
+<script>
+  const chat = document.getElementById("chat");
+  const input = document.getElementById("text");
+
+  function addMessage(text, type) {
+    const p = document.createElement("p");
+    p.textContent = text;
+    p.className = type;
+    chat.appendChild(p);
+  }
+
+  function reply(text) {
+    if (text.includes("سلام")) return "안녕하세요! (سلام!)";
+    if (text.includes("خوبی")) return "네, 좋아요! (آره، خوبم!)";
+    if (text.includes("خداحافظ")) return "안녕히 가세요! (خدانگهدار!)";
+    return "هنوز این را یاد نگرفته‌ام 🌸";
+  }
+
+  document.getElementById("send").onclick = function () {
+    const text = input.value.trim();
+    if (text === "") return;
+    addMessage(text, "me");
+    addMessage(reply(text), "sion");
+    input.value = "";
+  };
+</script>
+</body>
+</html>
