@@ -130,6 +130,56 @@ document.getElementById("form").addEventListener("submit", e => {
 
 add("سلام! من سیونم ✨ برای دیدن کارهایم بنویس: کمک", "sion");
 </script>
+
+<script>
+// دکمهٔ عکس
+const photo = document.createElement("input");
+photo.type = "file";
+photo.accept = "image/*";
+photo.hidden = true;
+const photoBtn = document.createElement("button");
+photoBtn.type = "button";
+photoBtn.textContent = "📷";
+photoBtn.onclick = () => photo.click();
+form.prepend(photoBtn);
+form.append(photo);
+
+photo.onchange = () => {
+  if (!photo.files[0]) return;
+  const img = document.createElement("img");
+  img.src = URL.createObjectURL(photo.files[0]);
+  img.style.cssText = "width:60%;border-radius:16px;align-self:flex-start";
+  img.onload = () => chat.scrollTop = chat.scrollHeight;
+  chat.appendChild(img);
+  add("عکست رسید 📷 هنوز نمی‌فهمم داخلش چیست.", "bot");
+  photo.value = "";
+};
+
+// ترجمه
+const oldSubmit = form.onsubmit;
+form.onsubmit = async e => {
+  e.preventDefault();
+  const msg = text.value.trim().replace(/ك/g, "ک").replace(/ي/g, "ی");
+  const m = msg.match(/^ترجمه\s*(کره|فارسی|انگلیسی)[^:]*:\s*([\s\S]+)/);
+  if (!m) return oldSubmit(e);
+  add(msg, "me");
+  text.value = "";
+  const to = { "کره": "ko", "فارسی": "fa", "انگلیسی": "en" }[m[1]];
+  const from = /[가-힣]/.test(m[2]) ? "ko" : /[a-z]/i.test(m[2]) ? "en" : "fa";
+  if (from === to) return add("متن همین الان به همان زبان است.", "bot");
+  try {
+    const r = await fetch("https://api.mymemory.translated.net/get?q=" +
+      encodeURIComponent(m[2]) + "&langpair=" + from + "|" + to);
+    const d = await r.json();
+    if (d.responseStatus != 200) throw new Error();
+    add(d.responseData.translatedText, "bot");
+  } catch (err) {
+    add("ترجمه نشد. اینترنت را بررسی کن یا بعداً امتحان کن.", "bot");
+  }
+};
+</script>
+
+
 </body>
 </html>
 
