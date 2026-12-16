@@ -148,3 +148,140 @@ function sendMessage() {
 
 <link rel="icon" type="image/png" href="sion-icon-192.png">
 <link rel="apple-touch-icon" href="sion-icon-512.png">
+
+
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SION AI</title>
+<link rel="icon" type="image/png" href="sion-icon-192.png">
+<link rel="apple-touch-icon" href="sion-icon-512.png">
+<style>
+  * { box-sizing: border-box; font-family: sans-serif; }
+  body { margin: 0; height: 100vh; height: 100dvh; display: flex; flex-direction: column;
+         background: linear-gradient(135deg, #dbeafe, #fce7f3); }
+  header { padding: 14px; text-align: center; color: white; font-size: 22px;
+           background: linear-gradient(135deg, #3b82f6, #f472b6); }
+  #chat { flex: 1; overflow-y: auto; padding: 12px; }
+  .msg { max-width: 80%; width: fit-content; margin: 8px 0; padding: 10px 14px;
+         border-radius: 18px; line-height: 1.7; white-space: pre-wrap; }
+  .me { background: #3b82f6; color: white; margin-right: auto; }
+  .sion { background: white; color: #333; }
+  form { display: flex; gap: 8px; padding: 10px; }
+  input { flex: 1; min-width: 0; padding: 12px; border: 2px solid #f9a8d4;
+          border-radius: 22px; font-size: 16px; }
+  button { padding: 0 18px; border: 0; border-radius: 22px; color: white;
+           background: #ec4899; font-size: 16px; }
+</style>
+</head>
+<body>
+<header>✨ SION AI ✨</header>
+<div id="chat"></div>
+<form id="form">
+  <input id="msg" placeholder="پیامت را بنویس" autocomplete="off">
+  <button>ارسال</button>
+</form>
+
+<script>
+// ---------- حافظه ----------
+let memory = {};
+try { memory = JSON.parse(localStorage.getItem("sion") || "{}"); } catch (e) {}
+function save() {
+  try { localStorage.setItem("sion", JSON.stringify(memory)); } catch (e) {}
+}
+
+// ---------- یکسان‌سازی متن ----------
+function clean(t) {
+  return t.replace(/ي/g, "ی").replace(/ك/g, "ک")
+    .replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
+    .replace(/[؟?!.]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
+}
+
+// ---------- ماشین حساب ----------
+function calc(t) {
+  const m = t.match(/^(-?\d+(?:\.\d+)?) ?([+\-*\/×÷]) ?(-?\d+(?:\.\d+)?)$/);
+  if (!m) return null;
+  const a = Number(m[1]), b = Number(m[3]), op = m[2];
+  if ((op === "/" || op === "÷") && b === 0) return "تقسیم بر صفر نمی‌شود 🙂";
+  const r = op === "+" ? a + b : op === "-" ? a - b :
+            (op === "*" || op === "×") ? a * b : a / b;
+  return "جواب: " + Number(r.toFixed(6));
+}
+
+// ---------- دانسته‌ها: [کلیدواژه‌ها, جواب‌ها] ----------
+const knowledge = [
+  [["سلام", "درود"], ["سلام! من سیونم 💙", "سلام، خوش آمدی 🌸"]],
+  [["خوبی", "چطوری", "حالت"], ["خوبم، ممنون! تو چطوری؟"]],
+  [["اسمت", "کی هستی"], ["من SION هستم، دستیار تو ✨"]],
+  [["ممنون", "مرسی"], ["خواهش می‌کنم 💗"]],
+  [["خداحافظ", "بای"], ["خداحافظ! زود برگرد 👋"]],
+  [["ناراحت", "خسته"], ["متاسفم که این حس را داری. می‌خواهی درباره‌اش بگویی؟"]],
+  [["جوک"], ["چرا کامپیوتر سردش شد؟ چون پنجره‌هایش باز بود 😄"]],
+  [["안녕"], ["안녕하세요! 😊 (سلام)"]],
+  [["سیب"], ["سیب به کره‌ای: 사과 🍎"]],
+  [["آب"], ["آب به کره‌ای: 물 💧"]],
+  [["دوست"], ["دوست به کره‌ای: 친구 🤝"]],
+  [["مدرسه"], ["مدرسه به کره‌ای: 학교 🏫"]]
+];
+
+const help = "می‌توانی بنویسی:\n• سلام\n• ساعت / تاریخ\n• 25*4\n• سیب (به کره‌ای)\n• جوک\n• یاد بگیر: رنگ من = آبی\n• فراموش کن";
+
+// ---------- مغز ----------
+function brain(raw) {
+  // یاد گرفتن
+  const learn = raw.match(/^\s*یاد ?بگیر\s*:\s*(.+?)\s*=\s*(.+)$/);
+  if (learn) {
+    memory[clean(learn[1])] = learn[2].trim();
+    save();
+    return "یاد گرفتم ✅";
+  }
+  const t = clean(raw);
+  if (t === "فراموش کن") { memory = {}; save(); return "چیزهایی که یادم داده بودی پاک شد."; }
+  if (Object.prototype.hasOwnProperty.call(memory, t)) return memory[t];
+
+  const result = calc(t);
+  if (result) return result;
+
+  const words = t.split(" ");
+  if (words.includes("ساعت")) return "ساعت " + new Date().toLocaleTimeString("fa-IR");
+  if (words.includes("تاریخ")) return "امروز " + new Date().toLocaleDateString("fa-IR") + " است.";
+  if (t.includes("کمک")) return help;
+
+  for (const [keys, answers] of knowledge) {
+    // کلمه یا عبارت کامل، تا «بای» داخل «زیبایی» پیدا نشود
+    if (keys.some(k => (" " + t + " ").includes(" " + k + " "))) {
+      return answers[Math.floor(Math.random() * answers.length)];
+    }
+  }
+  return "این را هنوز بلد نیستم. یادم بده:\nیاد بگیر: سوال = جواب";
+}
+
+// ---------- صفحهٔ چت ----------
+const chat = document.getElementById("chat");
+const input = document.getElementById("msg");
+
+function add(text, who) {
+  const div = document.createElement("div");
+  div.className = "msg " + who;
+  div.dir = "auto";
+  div.textContent = text;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+document.getElementById("form").addEventListener("submit", e => {
+  e.preventDefault();
+  const text = input.value.trim();
+  if (!text) return;
+  add(text, "me");
+  input.value = "";
+  setTimeout(() => add(brain(text), "sion"), 300);
+});
+
+add("سلام! من سیونم ✨ برای دیدن کارهایم بنویس: کمک", "sion");
+</script>
+</body>
+</html>
