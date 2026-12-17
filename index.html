@@ -606,3 +606,519 @@ showTimer();
 </html>
 
 
+
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#185fa5">
+<title>SION AI</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Tahoma,Arial,sans-serif;
+ background:#edf5fc;
+ color:#18324b;
+}
+header{
+ background:#185fa5;
+ color:white;
+ padding:20px;
+ text-align:center;
+}
+header h1{margin:0;font-size:27px}
+header p{margin:8px 0 0;font-size:12px}
+nav{
+ display:flex;
+ gap:6px;
+ padding:10px;
+ background:white;
+ overflow-x:auto;
+ position:sticky;
+ top:0;
+ z-index:5;
+}
+nav button{
+ border:0;
+ border-radius:12px;
+ padding:12px;
+ background:#e8f2fc;
+ color:#185fa5;
+ white-space:nowrap;
+ font-weight:bold;
+}
+nav button.active{background:#185fa5;color:white}
+main{padding:14px;max-width:650px;margin:auto}
+.page{display:none}
+.page.active{display:block}
+.card{
+ background:white;
+ padding:16px;
+ margin-bottom:13px;
+ border-radius:17px;
+ box-shadow:0 3px 12px #164c8010;
+}
+h2{font-size:19px;color:#185fa5;margin-top:0}
+input,select,textarea{
+ width:100%;
+ padding:13px;
+ border:1px solid #d5e4f2;
+ border-radius:11px;
+ margin:7px 0;
+ background:#f9fcff;
+ font-family:inherit;
+ font-size:14px;
+}
+textarea{min-height:110px;resize:vertical}
+button.action{
+ background:#185fa5;
+ color:white;
+ border:0;
+ padding:13px;
+ border-radius:11px;
+ width:100%;
+ margin-top:7px;
+ font-family:inherit;
+ font-weight:bold;
+}
+button.secondary{background:#e5f1fc;color:#185fa5}
+button:disabled{opacity:.5}
+.result{
+ background:#edf5fc;
+ border-radius:12px;
+ padding:13px;
+ margin-top:10px;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+ line-height:2;
+}
+.small{font-size:12px;color:#668096;line-height:1.9}
+#preview{
+ max-width:100%;
+ max-height:300px;
+ display:none;
+ margin:12px auto;
+ border-radius:12px;
+}
+.word{
+ padding:12px;
+ border-bottom:1px solid #e8eff5;
+ line-height:1.9;
+}
+footer{text-align:center;padding:20px;color:#7a94aa;font-size:12px}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>💙 SION AI</h1>
+<p>Your Smart Companion | دستیار هوشمند تو</p>
+</header>
+
+<nav>
+<button class="active" onclick="showPage('home',this)">خانه</button>
+<button onclick="showPage('translate',this)">مترجم</button>
+<button onclick="showPage('photo',this)">عکس</button>
+<button onclick="showPage('words',this)">دفتر لغات</button>
+<button onclick="showPage('about',this)">درباره سیون</button>
+</nav>
+
+<main>
+
+<!-- HOME -->
+<section id="home" class="page active">
+<div class="card">
+<h2>سلام! من سیون هستم 🤖</h2>
+<p>به دستیار شخصی خودت خوش آمدی.</p>
+<p class="small">می‌توانی ترجمه کنی، عکس بفرستی و لغات جدید یاد بگیری.</p>
+</div>
+
+<div class="card">
+<h2>گفتگوی سریع</h2>
+<textarea id="chatInput" placeholder="پیامت را برای سیون بنویس..."></textarea>
+<button class="action" onclick="chat()">ارسال پیام</button>
+<div id="chatResult" class="result">سیون منتظر پیام توست 💙</div>
+</div>
+</section>
+
+<!-- TRANSLATOR -->
+<section id="translate" class="page">
+<div class="card">
+<h2>🌍 مترجم سیون</h2>
+
+<label>زبان مبدأ</label>
+<select id="from">
+<option value="fa">فارسی</option>
+<option value="en">انگلیسی</option>
+<option value="ko">کره‌ای</option>
+<option value="zh">چینی</option>
+<option value="ja">ژاپنی</option>
+</select>
+
+<label>زبان مقصد</label>
+<select id="to">
+<option value="ko">کره‌ای</option>
+<option value="fa">فارسی</option>
+<option value="en">انگلیسی</option>
+<option value="zh">چینی</option>
+<option value="ja">ژاپنی</option>
+</select>
+
+<textarea id="sourceText" placeholder="متن را اینجا بنویس..."></textarea>
+
+<button class="action" onclick="translateText()">ترجمه کن ✨</button>
+<button class="action secondary" onclick="swapLanguages()">جابه‌جایی زبان‌ها ⇄</button>
+
+<div id="translationResult" class="result">ترجمه اینجا نمایش داده می‌شود.</div>
+
+<button class="action secondary" onclick="speakTranslation()">🔊 شنیدن تلفظ</button>
+<button class="action secondary" onclick="copyTranslation()">کپی ترجمه</button>
+
+<p class="small">
+ترجمه آنلاین از سرویس MyMemory استفاده می‌کند.
+در حالت آفلاین فقط واژه‌ها و عبارت‌های موجود در فرهنگ لغت داخلی قابل ترجمه هستند.
+</p>
+</div>
+</section>
+
+<!-- PHOTO -->
+<section id="photo" class="page">
+<div class="card">
+<h2>📷 تحلیل و ترجمه عکس</h2>
+<p class="small">یک عکس از گالری انتخاب کن یا با دوربین عکس بگیر.</p>
+
+<input type="file" id="imageInput" accept="image/*">
+
+<img id="preview" alt="پیش‌نمایش عکس">
+
+<label>زبان نوشته داخل عکس</label>
+<select id="ocrLang">
+<option value="eng+kor+fas">انگلیسی، کره‌ای و فارسی</option>
+<option value="eng">انگلیسی</option>
+<option value="kor">کره‌ای</option>
+<option value="fas">فارسی</option>
+</select>
+
+<button class="action" onclick="readImage()">خواندن نوشته‌های عکس (OCR)</button>
+
+<div id="ocrResult" class="result">متن شناسایی‌شده اینجا نمایش داده می‌شود.</div>
+
+<button class="action secondary" onclick="sendOCRToTranslator()">فرستادن متن به مترجم</button>
+
+<p class="small">
+برای OCR باید کتابخانه و فایل زبان مربوطه دریافت شود. در این نسخه، دریافت آن‌ها از اینترنت انجام می‌شود.
+</p>
+</div>
+</section>
+
+<!-- WORDS -->
+<section id="words" class="page">
+<div class="card">
+<h2>📚 دفتر لغات من</h2>
+<input id="newWord" placeholder="کلمه یا جمله">
+<input id="wordMeaning" placeholder="معنی فارسی">
+<input id="wordExample" placeholder="مثال (اختیاری)">
+<button class="action" onclick="saveWord()">ذخیره لغت</button>
+</div>
+
+<div class="card">
+<h2>لغات ذخیره‌شده</h2>
+<div id="wordList"></div>
+<button class="action secondary" onclick="exportWords()">دریافت نسخه پشتیبان لغات</button>
+</div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" class="page">
+<div class="card">
+<h2>درباره SION AI 💙</h2>
+<p>سیون دستیار شخصی و آموزشی توست.</p>
+<p>نسخه فعلی شامل مترجم، تحلیل عکس، OCR، دفتر لغات و گفتگوی اولیه است.</p>
+<p class="small">اطلاعات دفتر لغات در حافظه محلی مرورگر ذخیره می‌شوند. پاک شدن داده‌های مرورگر ممکن است باعث حذف آن‌ها شود. نسخه پشتیبان بگیر.</p>
+</div>
+</section>
+
+</main>
+
+<footer>
+Made with 💙 for SION AI
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+
+function showPage(id,btn){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ $(id).classList.add('active');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+ btn.classList.add('active');
+}
+
+function chat(){
+ const msg=$('chatInput').value.trim();
+ if(!msg)return;
+ let answer='پیامت رو دریافت کردم 💙\nمن سیون هستم و در حال توسعه‌ام. فعلاً می‌توانم در ترجمه، لغات و آموزش‌های ذخیره‌شده کمکت کنم.';
+ if(/سلام|درود/.test(msg)) answer='سلام دوست من! 💙 خوش اومدی. امروز چه چیزی یاد بگیریم؟';
+ else if(/کره|한국어/.test(msg)) answer='می‌تونیم با هم کره‌ای تمرین کنیم! 🇰🇷';
+ else if(/انگلیسی|english/i.test(msg)) answer='بیایم انگلیسی رو قدم‌به‌قدم یاد بگیریم! 🇬🇧';
+ else if(/خسته|ناراحت/.test(msg)) answer='می‌تونیم کمی استراحت کنیم. لازم نیست همه چیز رو یک‌روزه انجام بدی. 🌱';
+ $('chatResult').textContent=answer;
+ localStorage.setItem('sion_last_chat',msg);
+}
+
+function swapLanguages(){
+ let a=$('from').value;
+ $('from').value=$('to').value;
+ $('to').value=a;
+}
+
+const dictionary={
+ '안녕하세요':'سلام',
+ '감사합니다':'متشکرم',
+ '사랑해요':'دوستت دارم',
+ '보고 싶어요':'دلم برات تنگ شده',
+ '괜찮아요':'اشکالی ندارد',
+ '안녕':'سلام / خداحافظ',
+ '사랑':'عشق',
+ '친구':'دوست',
+ '학교':'مدرسه',
+ '공부':'مطالعه',
+ '물':'آب',
+ '커피':'قهوه',
+ '안녕하세요!':'سلام!',
+ 'hello':'سلام',
+ 'thank you':'متشکرم',
+ 'good morning':'صبح بخیر',
+ 'good night':'شب بخیر',
+ 'i love you':'دوستت دارم',
+ 'how are you':'حالت چطوره؟',
+ 'friend':'دوست',
+ 'water':'آب',
+ 'book':'کتاب',
+ 'سلام':'안녕하세요',
+ 'ممنون':'감사합니다',
+ 'دوست':'친구',
+ 'عشق':'사랑',
+ 'کتاب':'책',
+ 'آب':'물'
+};
+
+async function translateText(){
+ const text=$('sourceText').value.trim();
+ const from=$('from').value;
+ const to=$('to').value;
+ const out=$('translationResult');
+
+ if(!text){out.textContent='لطفاً متنی وارد کن.';return;}
+ if(from===to){out.textContent='زبان مبدأ و مقصد یکسان هستند.';return;}
+
+ out.textContent='در حال ترجمه...';
+
+ const key=text.toLowerCase().trim();
+ if(from==='ko' && to==='fa' && dictionary[text]){
+   out.textContent='ترجمه: '+dictionary[text]+'\n\nمنبع: فرهنگ لغت داخلی سیون';
+   return;
+ }
+ if(from==='en' && to==='fa' && dictionary[key]){
+   out.textContent='ترجمه: '+dictionary[key]+'\n\nمنبع: فرهنگ لغت داخلی سیون';
+   return;
+ }
+ if(from==='fa' && to==='ko' && dictionary[text]){
+   out.textContent='ترجمه: '+dictionary[text]+'\n\nمنبع: فرهنگ لغت داخلی سیون';
+   return;
+ }
+
+ try{
+  const url='https://api.mymemory.translated.net/get?q='+
+    encodeURIComponent(text)+'&langpair='+from+'|'+to;
+  const response=await fetch(url);
+  if(!response.ok)throw new Error('network');
+  const data=await response.json();
+  if(data.responseStatus!==200)throw new Error('translation');
+  out.textContent='ترجمه:\n'+data.responseData.translatedText+
+   '\n\nتوجه: ترجمه ماشینی است؛ اصطلاحات و جمله‌های پیچیده را بررسی کن.';
+ }catch(e){
+  out.textContent='این عبارت در فرهنگ لغت آفلاین سیون پیدا نشد. برای ترجمه کامل‌تر اینترنت لازم است. می‌توانی این عبارت را به دفتر لغات خودت اضافه کنی.';
+ }
+}
+
+function speakTranslation(){
+ const text=$('translationResult').textContent;
+ if(!text || !('speechSynthesis' in window)){
+  alert('امکان پخش صدا در این مرورگر وجود ندارد.');
+  return;
+ }
+ const utter=new SpeechSynthesisUtterance(text);
+ const lang=$('to').value;
+ utter.lang={fa:'fa-IR',en:'en-US',ko:'ko-KR',zh:'zh-CN',ja:'ja-JP'}[lang];
+ speechSynthesis.cancel();
+ speechSynthesis.speak(utter);
+}
+
+function copyTranslation(){
+ const text=$('translationResult').textContent;
+ if(!text)return;
+ if(navigator.clipboard){
+  navigator.clipboard.writeText(text).then(()=>alert('کپی شد 💙'))
+  .catch(()=>alert('امکان کپی وجود ندارد.'));
+ }else{
+  alert('مرورگر اجازه کپی مستقیم نمی‌دهد.');
+ }
+}
+
+let selectedImage=null;
+
+$('imageInput').addEventListener('change',function(e){
+ const file=e.target.files[0];
+ if(!file)return;
+ if(!file.type.startsWith('image/')){
+  alert('لطفاً یک فایل تصویری انتخاب کن.');
+  return;
+ }
+ selectedImage=file;
+ const reader=new FileReader();
+ reader.onload=function(event){
+  $('preview').src=event.target.result;
+  $('preview').style.display='block';
+  $('ocrResult').textContent='عکس آماده است. برای خواندن نوشته‌ها دکمه OCR را بزن.';
+ };
+ reader.readAsDataURL(file);
+});
+
+async function readImage(){
+ if(!selectedImage){
+  alert('اول یک عکس انتخاب کن.');
+  return;
+ }
+
+ const out=$('ocrResult');
+ out.textContent='در حال آماده‌سازی موتور OCR...';
+
+ try{
+  if(!window.Tesseract){
+   await new Promise((resolve,reject)=>{
+    const s=document.createElement('script');
+    s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+    s.onload=resolve;
+    s.onerror=reject;
+    document.head.appendChild(s);
+   });
+  }
+
+  out.textContent='در حال خواندن نوشته‌های عکس... ممکن است کمی طول بکشد.';
+
+  const result=await Tesseract.recognize(
+   selectedImage,
+   $('ocrLang').value,
+   {
+    logger:m=>{
+     if(m.status){
+      out.textContent=m.status+
+       (m.progress?' ('+Math.round(m.progress*100)+'%)':'');
+     }
+    }
+   }
+  );
+
+  out.textContent=result.data.text.trim()||'نوشته‌ای پیدا نشد.';
+ }catch(e){
+  out.textContent='خواندن عکس انجام نشد. اتصال اینترنت و بارگذاری موتور OCR را بررسی کن.';
+ }
+}
+
+function sendOCRToTranslator(){
+ const text=$('ocrResult').textContent;
+ if(!text || text.includes('نوشته‌ای پیدا نشد'))return;
+ $('sourceText').value=text;
+ showPage('translate',document.querySelectorAll('nav button')[1]);
+}
+
+function getWords(){
+ try{return JSON.parse(localStorage.getItem('sion_words')||'[]')}
+ catch(e){return []}
+}
+
+function saveWord(){
+ const word=$('newWord').value.trim();
+ const meaning=$('wordMeaning').value.trim();
+ const example=$('wordExample').value.trim();
+
+ if(!word||!meaning){
+  alert('کلمه و معنی را وارد کن.');
+  return;
+ }
+
+ const words=getWords();
+ words.unshift({word,meaning,example});
+ localStorage.setItem('sion_words',JSON.stringify(words));
+
+ $('newWord').value='';
+ $('wordMeaning').value='';
+ $('wordExample').value='';
+ renderWords();
+ alert('لغت ذخیره شد 💙');
+}
+
+function renderWords(){
+ const words=getWords();
+ const list=$('wordList');
+ list.innerHTML='';
+
+ if(!words.length){
+  list.textContent='هنوز لغتی ذخیره نکرده‌ای.';
+  return;
+ }
+
+ words.forEach((item,index)=>{
+  const div=document.createElement('div');
+  div.className='word';
+
+  const strong=document.createElement('strong');
+  strong.textContent=item.word;
+
+  const meaning=document.createElement('div');
+  meaning.textContent='معنی: '+item.meaning;
+
+  const example=document.createElement('div');
+  example.className='small';
+  example.textContent=item.example?'مثال: '+item.example:'';
+
+  const del=document.createElement('button');
+  del.className='action secondary';
+  del.textContent='حذف لغت';
+  del.onclick=()=>{
+   const all=getWords();
+   all.splice(index,1);
+   localStorage.setItem('sion_words',JSON.stringify(all));
+   renderWords();
+  };
+
+  div.append(strong,meaning,example,del);
+  list.appendChild(div);
+ });
+}
+
+function exportWords(){
+ const data=JSON.stringify(getWords(),null,2);
+ const blob=new Blob([data],{type:'application/json'});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');
+ a.href=url;
+ a.download='SION-words-backup.json';
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+renderWords();
+</script>
+
+</body>
+</html>
+
+
+
